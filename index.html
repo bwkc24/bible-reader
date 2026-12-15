@@ -98,16 +98,6 @@
       padding-left: 10px;
     }
 
-    /* Hide scrollbar for horizontal pills */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Safe area padding for iPhone notch/home bar */
     .pb-safe {
       padding-bottom: max(1rem, env(safe-area-inset-bottom));
     }
@@ -115,7 +105,6 @@
       padding-top: max(0.5rem, env(safe-area-inset-top));
     }
 
-    /* Drawer & Modal Animations */
     .slide-up {
       animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -140,9 +129,9 @@
       <!-- Right Actions: Translation Switcher, Search, Settings -->
       <div class="flex items-center gap-1.5">
         <!-- Translation Badge / Switcher -->
-        <button id="btn-open-versions" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold border active:scale-95 transition max-w-[130px]" style="background-color: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, transparent);">
+        <button id="btn-open-versions" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold border active:scale-95 transition max-w-[135px]" style="background-color: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, transparent);">
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-          <span id="current-version-label" class="truncate">示範和合本</span>
+          <span id="current-version-label" class="truncate">載入中...</span>
         </button>
 
         <!-- Search Button -->
@@ -172,7 +161,7 @@
     <!-- Loading Indicator -->
     <div id="loading-spinner" class="hidden py-16 text-center">
       <div class="inline-block w-8 h-8 border-4 rounded-full animate-spin mb-3" style="border-color: var(--border); border-top-color: var(--accent);"></div>
-      <p class="text-sm" style="color: var(--text-secondary);">正在載入聖經資料庫...</p>
+      <p id="loading-text" class="text-sm" style="color: var(--text-secondary);">正在從 bible/ 資料夾載入聖經資料庫...</p>
     </div>
 
     <!-- Verses List -->
@@ -182,10 +171,12 @@
 
     <!-- Empty / Missing Chapter Notice -->
     <div id="empty-notice" class="hidden py-12 px-4 text-center rounded-2xl border my-6" style="background-color: var(--bg-card); border-color: var(--border);">
-      <p class="font-semibold mb-2">目前譯本未包含此章節內容</p>
-      <p class="text-sm mb-4" style="color: var(--text-secondary);">您目前正在瀏覽內建示範經文。請點擊右上角「示範和合本」載入您的 <code class="px-1.5 py-0.5 rounded bg-black/5">.bbli</code> 聖經檔案以閱讀完整 66 卷聖經。</p>
+      <p class="font-semibold mb-2">尚未載入聖經譯本或此章節無內容</p>
+      <p class="text-sm mb-4 leading-relaxed" style="color: var(--text-secondary);">
+        請確認您已在程式碼頂部的 <code class="px-1.5 py-0.5 rounded bg-black/5">BIBLES_CONFIG</code> 填入 <code class="px-1.5 py-0.5 rounded bg-black/5">bible/</code> 資料夾內的檔名，或直接從手機選取本地 <code class="px-1.5 py-0.5 rounded bg-black/5">.bbli</code> 檔案。
+      </p>
       <button onclick="document.getElementById('btn-open-versions').click()" class="px-4 py-2 rounded-full text-sm font-semibold text-white" style="background-color: var(--accent);">
-        匯入 .bbli 聖經檔案
+        開啟譯本管理 / 匯入 .bbli
       </button>
     </div>
 
@@ -202,7 +193,7 @@
     </div>
   </main>
 
-  <!-- Floating Verse Action Bar (appears when user taps a verse) -->
+  <!-- Floating Verse Action Bar -->
   <div id="verse-action-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 hidden max-w-md w-[92%] rounded-2xl shadow-xl border px-4 py-2.5 flex items-center justify-between backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-card) 95%, transparent); border-color: var(--border);">
     <span id="selected-verse-ref" class="text-xs font-bold" style="color: var(--accent);">創 1:1</span>
     <div class="flex items-center gap-2">
@@ -224,7 +215,6 @@
   <!-- MODAL 1: BOOK & CHAPTER INDEX (舊約 / 新約 分類與章節網格)               -->
   <!-- ===================================================================== -->
   <div id="modal-index" class="fixed inset-0 z-50 hidden flex flex-col" style="background-color: var(--bg-primary);">
-    <!-- Modal Header -->
     <div class="px-4 py-3 border-b flex items-center justify-between pt-safe" style="border-color: var(--border);">
       <h2 class="font-bold text-lg">聖經目錄索引</h2>
       <button id="btn-close-index" class="p-2 rounded-full" style="background-color: var(--bg-secondary);">
@@ -232,24 +222,19 @@
       </button>
     </div>
 
-    <!-- Old Testament / New Testament Segmented Tabs -->
     <div class="p-3 border-b" style="border-color: var(--border); background-color: var(--bg-secondary);">
       <div class="grid grid-cols-3 p-1 rounded-xl" style="background-color: var(--bg-primary);">
         <button id="tab-ot" class="py-2 text-sm font-bold rounded-lg transition shadow-sm" style="background-color: var(--accent); color: #fff;">舊約 (39卷)</button>
         <button id="tab-nt" class="py-2 text-sm font-bold rounded-lg transition" style="color: var(--text-secondary);">新約 (27卷)</button>
         <button id="tab-bookmarks" class="py-2 text-sm font-bold rounded-lg transition" style="color: var(--text-secondary);">我的書籤</button>
       </div>
-      <!-- Quick Book Filter Input -->
       <div id="book-filter-wrap" class="mt-2.5 relative">
         <input id="input-book-filter" type="text" placeholder="快速篩選書卷名稱或簡稱（如：詩篇、羅、啟）..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border outline-none" style="background-color: var(--bg-card); border-color: var(--border); color: var(--text-primary);">
         <svg class="w-4 h-4 absolute left-3 top-2.5 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
       </div>
     </div>
 
-    <!-- Index Content Area -->
-    <div id="index-scroll-area" class="flex-1 overflow-y-auto p-4 pb-safe">
-      <!-- Books & Chapters injected dynamically -->
-    </div>
+    <div id="index-scroll-area" class="flex-1 overflow-y-auto p-4 pb-safe"></div>
   </div>
 
   <!-- ===================================================================== -->
@@ -260,7 +245,7 @@
       <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border);">
         <div>
           <h3 class="font-bold text-lg">聖經譯本管理 (.bbli)</h3>
-          <p class="text-xs mt-0.5" style="color: var(--text-secondary);">支援 MySword / SQLite 格式之 .bbli 聖經資料庫</p>
+          <p class="text-xs mt-0.5" style="color: var(--text-secondary);">點選切換目前閱讀的聖經譯本</p>
         </div>
         <button id="btn-close-versions" class="p-2 rounded-full" style="background-color: var(--bg-secondary);">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -268,20 +253,15 @@
       </div>
 
       <!-- Loaded Versions List -->
-      <div id="versions-list" class="my-4 space-y-2 overflow-y-auto flex-1">
-        <!-- Version items injected here -->
-      </div>
+      <div id="versions-list" class="my-4 space-y-2 overflow-y-auto flex-1"></div>
 
       <!-- Upload Local .bbli File -->
-      <div class="pt-3 border-t space-y-3" style="border-color: var(--border);">
+      <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border);">
         <label class="w-full py-3 px-4 rounded-2xl font-bold text-sm text-white flex items-center justify-center gap-2 cursor-pointer active:scale-98 transition shadow-md" style="background-color: var(--accent);">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-          <span>從手機 / 電腦選取 .bbli 檔案（可多選）</span>
+          <span>臨時從手機 / 電腦匯入其他 .bbli 檔案</span>
           <input id="input-bbli-files" type="file" accept=".bbli,.sqlite,.sqlite3,.db" multiple class="hidden" />
         </label>
-        <p class="text-[11px] text-center leading-relaxed" style="color: var(--text-secondary);">
-          💡 <strong>GitHub 部署提示：</strong>可將 <code>.bbli</code> 檔案放入倉庫的 <code>bibles/</code> 資料夾，並在網頁程式碼頂部的 <code>BIBLES_CONFIG</code> 填入檔名，即可在開啟網頁時自動載入。
-        </p>
       </div>
     </div>
   </div>
@@ -318,7 +298,6 @@
       </div>
 
       <div class="py-4 space-y-5">
-        <!-- Font Size -->
         <div>
           <div class="flex justify-between text-xs font-semibold mb-2" style="color: var(--text-secondary);">
             <span>字體大小</span>
@@ -330,7 +309,6 @@
           </div>
         </div>
 
-        <!-- Font Family -->
         <div>
           <span class="block text-xs font-semibold mb-2" style="color: var(--text-secondary);">字體樣式</span>
           <div class="grid grid-cols-2 gap-2">
@@ -339,7 +317,6 @@
           </div>
         </div>
 
-        <!-- Theme -->
         <div>
           <span class="block text-xs font-semibold mb-2" style="color: var(--text-secondary);">背景主題</span>
           <div class="grid grid-cols-3 gap-2">
@@ -360,16 +337,17 @@
   <script>
     /**
      * =========================================================================
-     * 1. GITHUB PAGES 自動載入設定區 (可依您的 .bbli 檔名修改)
-     * 若您將 .bbli 檔案放在 GitHub 倉庫的 ./bibles/ 目錄中，請在此列出：
+     * 1. 【請在此處修改】您的 bible/ 資料夾內的 .bbli 檔案清單
+     * 請將您上傳至 GitHub `bible/` 資料夾的實際檔名（注意大小寫）填寫在下方：
      * =========================================================================
      */
     const BIBLES_CONFIG = [
-      // 範例（取消註解並放入對應檔案至 bibles/ 資料夾即可自動載入）：
-      // { file: 'bibles/CUV.bbli', label: '和合本 (CUV)' },
-      // { file: 'bibles/RCUV.bbli', label: '和合本修訂版' },
-      // { file: 'bibles/CNV.bbli', label: '新譯本 (CNV)' },
-      // { file: 'bibles/NIV.bbli', label: 'NIV 英文版' },
+      { file: 'bible/CUV.bbli', label: '和合本 (CUV)' },
+      { file: 'bible/RCUV.bbli', label: '和合本修訂版' },
+      { file: 'bible/CNV.bbli', label: '新譯本 (CNV)' },
+      { file: 'bible/NIV.bbli', label: 'NIV 英文版' },
+      // 如有更多譯本，請依照相同格式往下新增：
+      // { file: 'bible/您的檔名.bbli', label: '顯示名稱' },
     ];
 
     /**
@@ -449,40 +427,6 @@
       { id: 66, name: '啟示錄', abbr: '啟', testament: 'NT', category: '預言書', chapters: 22 }
     ];
 
-    // 內建精選示範經文（供未上傳 .bbli 前預覽測試介面）
-    const DEMO_VERSES = {
-      '1-1': [
-        { v: 1, t: '起初，神創造天地。' },
-        { v: 2, t: '地是空虛混沌，淵面黑暗；神的靈運行在水面上。' },
-        { v: 3, t: '神說：「要有光」，就有了光。' },
-        { v: 4, t: '神看光是好的，就把光暗分開了。' },
-        { v: 5, t: '神稱光為「晝」，稱暗為「夜」。有晚上，有早晨，這是頭一日。' },
-        { v: 26, t: '神說：「我們要照著我們的形像、按著我們的樣式造人，使他們管理海裡的魚、空中的鳥、地上的牲畜，和全地，並地上所爬的一切昆蟲。」' },
-        { v: 27, t: '神就照著自己的形像造人，乃是照著他的形像造男造女。' },
-        { v: 31, t: '神看著一切所造的都甚好。有晚上，有早晨，是第六日。' }
-      ],
-      '19-23': [
-        { v: 1, t: '（大衛的詩。）耶和華是我的牧者，我必不致缺乏。' },
-        { v: 2, t: '他使我躺臥在青草地上，領我在可安歇的水邊。' },
-        { v: 3, t: '他使我的靈魂甦醒，為自己的名引導我走義路。' },
-        { v: 4, t: '我雖然行過死蔭的幽谷，也不怕遭害，因為你與我同在；你的杖，你的竿，都安慰我。' },
-        { v: 5, t: '在我敵人面前，你為我擺設筵席；你用油膏了我的頭，使我的福杯滿溢。' },
-        { v: 6, t: '我一生一世必有恩惠慈愛隨著我；我且要住在耶和華的殿中，直到永遠。' }
-      ],
-      '43-1': [
-        { v: 1, t: '太初有道，道與神同在，道就是神。' },
-        { v: 2, t: '這道太初與神同在。' },
-        { v: 3, t: '萬物是藉著他造的；凡被造的，沒有一樣不是藉著他造的。' },
-        { v: 4, t: '生命在他裡頭，這生命就是人的光。' },
-        { v: 5, t: '光照在黑暗裡，黑暗卻不接受光。' },
-        { v: 14, t: '道成了肉身，住在我們中間，充充滿滿地有恩典有真理。我們也見過他的榮光，正是父獨生子的榮光。' }
-      ],
-      '43-3': [
-        { v: 16, t: '「神愛世人，甚至將他的獨生子賜給他們，叫一切信他的，不致滅亡，反得永生。' },
-        { v: 17, t: '因為神差他的兒子降世，不是要定世人的罪，乃是要叫世人因他得救。」' }
-      ]
-    };
-
     /**
      * =========================================================================
      * 3. 應用程式狀態管理 (State)
@@ -490,21 +434,12 @@
      */
     const state = {
       SQL: null,
-      versions: [
-        {
-          id: 'demo',
-          name: '示範和合本 (內建預覽)',
-          shortName: '示範和合本',
-          type: 'demo',
-          db: null,
-          schema: null
-        }
-      ],
-      activeVersionId: 'demo',
+      versions: [],
+      activeVersionId: null,
       bookId: 1,
       chapter: 1,
       selectedVerse: null,
-      indexTab: 'OT', // 'OT' | 'NT' | 'BOOKMARKS'
+      indexTab: 'OT',
       expandedBookId: 1,
       bookmarks: JSON.parse(localStorage.getItem('bible_bookmarks') || '[]'),
       settings: JSON.parse(localStorage.getItem('bible_settings') || '{"fontSize":19,"fontFamily":"serif","theme":"light"}')
@@ -522,7 +457,7 @@
 
     /**
      * =========================================================================
-     * 4. SQL.JS 與 .BBLI 資料庫解析引擎 (相容多種 .bbli 資料表結構)
+     * 4. SQL.JS 與 .BBLI 資料庫解析引擎
      * =========================================================================
      */
     async function initSqlEngine() {
@@ -533,16 +468,13 @@
       return state.SQL;
     }
 
-    // 自動偵測 .bbli 內部的資料表與欄位名稱 (支援 MySword / e-Sword / BibleAnalyzer 等變體)
     function detectBbliSchema(db) {
       const tablesRes = db.exec("SELECT name FROM sqlite_master WHERE type='table'");
       if (!tablesRes.length) throw new Error('無效的 SQLite 資料庫');
       const tables = tablesRes[0].values.map(r => r[0]);
 
-      // 常見經文資料表名稱
       const candidateTables = ['Bible', 'verses', 'Verses', 'bible', 'Scripture'];
       let verseTable = candidateTables.find(t => tables.includes(t)) || tables.find(t => !t.startsWith('sqlite_'));
-
       if (!verseTable) throw new Error('找不到經文資料表');
 
       const colsRes = db.exec(`PRAGMA table_info("${verseTable}")`);
@@ -559,7 +491,6 @@
         throw new Error(`無法辨識資料表欄位 (${cols.join(', ')})`);
       }
 
-      // 嘗試讀取譯本名稱 (Details / Info / Metadata 表)
       let detectedTitle = null;
       const metaTable = tables.find(t => ['Details', 'details', 'Info', 'info', 'metadata'].includes(t));
       if (metaTable) {
@@ -579,60 +510,79 @@
       return { verseTable, bookCol, chapterCol, verseCol, textCol, detectedTitle };
     }
 
-    // 清理 .bbli 常見的 RTF / HTML / Strong's 標記，保留乾淨可讀的經文
     function cleanVerseText(raw) {
       if (!raw) return '';
       let txt = String(raw);
-      // 移除 MySword/e-Sword 常見標籤如 <WH1234>, <WG5678>, <RF>...<Rf>, <FI>...<Fi>
       txt = txt.replace(/<RF>[\s\S]*?<Rf>/gi, '');
       txt = txt.replace(/<W[HG]\d+>/gi, '');
       txt = txt.replace(/<[^>]+>/g, '');
-      // 移除簡單 RTF 控制碼
-      txt = txt.replace(/\[a-z]+\d*\s?/gi, '');
+      txt = txt.replace(/\\[a-z]+\d*\s?/gi, '');
       return txt.trim();
     }
 
-    async function loadBbliFromArrayBuffer(arrayBuffer, fileName, customLabel = null) {
+    async function loadBbliFromArrayBuffer(arrayBuffer, fileName, customLabel = null, setAsActive = true) {
       const SQL = await initSqlEngine();
       const db = new SQL.Database(new Uint8Array(arrayBuffer));
       const schema = detectBbliSchema(db);
 
       const baseName = fileName.replace(/\.(bbli|sqlite3?|db)$/i, '');
       const displayName = customLabel || schema.detectedTitle || baseName;
-      const shortName = displayName.length > 8 ? baseName.slice(0, 8) : displayName;
+      const shortName = displayName.length > 9 ? baseName.slice(0, 9) : displayName;
 
       const versionObj = {
         id: 'bbli_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         name: displayName,
         shortName: shortName,
-        type: 'sqlite',
+        fileName: fileName,
         db,
         schema
       };
 
       state.versions.push(versionObj);
-      state.activeVersionId = versionObj.id;
-      renderVersionsModal();
-      renderChapter();
-      showToast(`已載入譯本：${displayName}`);
+      if (setAsActive || !state.activeVersionId) {
+        state.activeVersionId = versionObj.id;
+      }
+      return versionObj;
     }
 
-    // 啟動時自動載入 BIBLES_CONFIG 中設定的 GitHub 倉庫內 .bbli 檔案
+    // 啟動時自動載入 bible/ 資料夾中的譯本，並記憶使用者上次選用的譯本
     async function autoLoadConfiguredBibles() {
-      if (!BIBLES_CONFIG.length) return;
-      document.getElementById('loading-spinner').classList.remove('hidden');
-      for (const item of BIBLES_CONFIG) {
+      const spinner = document.getElementById('loading-spinner');
+      const loadingText = document.getElementById('loading-text');
+      const savedVersionFile = localStorage.getItem('bible_last_version_file');
+
+      if (!BIBLES_CONFIG.length) {
+        renderChapter();
+        return;
+      }
+
+      spinner.classList.remove('hidden');
+      let loadedCount = 0;
+
+      for (let i = 0; i < BIBLES_CONFIG.length; i++) {
+        const item = BIBLES_CONFIG[i];
+        const fName = item.file.split('/').pop();
+        loadingText.textContent = `正在載入譯本 (${i + 1}/${BIBLES_CONFIG.length})：${item.label || fName}...`;
+
         try {
           const resp = await fetch(item.file);
           if (resp.ok) {
             const buf = await resp.arrayBuffer();
-            await loadBbliFromArrayBuffer(buf, item.file.split('/').pop(), item.label);
+            const isFirst = (loadedCount === 0);
+            const isSavedChoice = (savedVersionFile && fName === savedVersionFile);
+            await loadBbliFromArrayBuffer(buf, fName, item.label, isFirst || isSavedChoice);
+            loadedCount++;
+          } else {
+            console.warn(`找不到檔案 (${resp.status}):`, item.file);
           }
         } catch (err) {
-          console.warn('自動載入失敗:', item.file, err);
+          console.warn('載入失敗:', item.file, err);
         }
       }
-      document.getElementById('loading-spinner').classList.add('hidden');
+
+      spinner.classList.add('hidden');
+      renderVersionsModal();
+      renderChapter();
     }
 
     /**
@@ -643,10 +593,6 @@
     function getVersesForChapter(bookId, chapter) {
       const activeVer = state.versions.find(v => v.id === state.activeVersionId);
       if (!activeVer) return [];
-
-      if (activeVer.type === 'demo') {
-        return DEMO_VERSES[`${bookId}-${chapter}`] || [];
-      }
 
       const { db, schema } = activeVer;
       const sql = `SELECT "${schema.verseCol}", "${schema.textCol}" FROM "${schema.verseTable}" WHERE "${schema.bookCol}" = ? AND "${schema.chapterCol}" = ? ORDER BY "${schema.verseCol}" ASC`;
@@ -669,17 +615,14 @@
       const book = BIBLE_BOOKS.find(b => b.id === state.bookId) || BIBLE_BOOKS[0];
       const activeVer = state.versions.find(v => v.id === state.activeVersionId);
 
-      // 儲存閱讀位置
       localStorage.setItem('bible_last_pos', JSON.stringify({ bookId: book.id, chapter: state.chapter }));
 
-      // 更新頂部與標題
       document.getElementById('current-book-label').textContent = book.name;
       document.getElementById('current-chapter-label').textContent = `第 ${state.chapter} 章`;
-      document.getElementById('current-version-label').textContent = activeVer ? activeVer.shortName : '選擇譯本';
+      document.getElementById('current-version-label').textContent = activeVer ? activeVer.shortName : '未載入譯本';
       document.getElementById('testament-badge').textContent = `${book.testament === 'OT' ? '舊約全書' : '新約全書'} · ${book.category}`;
       document.getElementById('chapter-heading').textContent = `${book.name} 第 ${state.chapter} 章`;
 
-      // 查詢經文
       const verses = getVersesForChapter(book.id, state.chapter);
       const listEl = document.getElementById('verses-list');
       const emptyEl = document.getElementById('empty-notice');
@@ -706,7 +649,6 @@
         });
       }
 
-      // 更新上下章按鈕
       updatePrevNextButtons(book);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -758,7 +700,6 @@
       const filterWrap = document.getElementById('book-filter-wrap');
       const filterText = document.getElementById('input-book-filter').value.trim().toLowerCase();
 
-      // 更新 Tab 樣式
       ['OT', 'NT', 'BOOKMARKS'].forEach(tab => {
         const btn = document.getElementById(`tab-${tab.toLowerCase()}`);
         if (state.indexTab === tab) {
@@ -797,7 +738,6 @@
         return b.name.includes(filterText) || b.abbr.includes(filterText) || b.category.includes(filterText);
       });
 
-      // 依書卷分類分組 (摩西五經、歷史書、詩歌智慧書...)
       const groups = {};
       books.forEach(b => {
         if (!groups[b.category]) groups[b.category] = [];
@@ -864,6 +804,11 @@
      */
     function renderVersionsModal() {
       const listEl = document.getElementById('versions-list');
+      if (!state.versions.length) {
+        listEl.innerHTML = `<div class="text-center py-8 text-sm" style="color: var(--text-secondary);">目前尚未載入任何譯本。<br>請確認 <code>BIBLES_CONFIG</code> 的檔名設定，或點擊下方按鈕選取本地檔案。</div>`;
+        return;
+      }
+
       listEl.innerHTML = state.versions.map(v => {
         const isActive = v.id === state.activeVersionId;
         return `
@@ -871,11 +816,9 @@
             <div>
               <div class="font-bold text-sm flex items-center gap-2">
                 <span>${v.name}</span>
-                ${v.type === 'demo' ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300">示範</span>' : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">.bbli</span>'}
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">.bbli</span>
               </div>
-              <div class="text-xs mt-0.5" style="color: var(--text-secondary);">
-                ${v.type === 'demo' ? '僅含創世記1章、詩篇23篇、約翰福音1及3章' : '完整本地 SQLite 聖經資料庫'}
-              </div>
+              <div class="text-xs mt-0.5" style="color: var(--text-secondary);">檔案：${v.fileName}</div>
             </div>
             <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center" style="border-color: ${isActive ? 'var(--accent)' : 'var(--border)'};">
               ${isActive ? '<div class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent);"></div>' : ''}
@@ -887,6 +830,10 @@
 
     window.switchVersion = function(versionId) {
       state.activeVersionId = versionId;
+      const ver = state.versions.find(v => v.id === versionId);
+      if (ver && ver.fileName) {
+        localStorage.setItem('bible_last_version_file', ver.fileName);
+      }
       document.getElementById('modal-versions').classList.add('hidden');
       renderChapter();
     };
@@ -929,28 +876,22 @@
       if (!kw) return;
 
       const activeVer = state.versions.find(v => v.id === state.activeVersionId);
-      let results = [];
-
-      if (activeVer.type === 'demo') {
-        Object.entries(DEMO_VERSES).forEach(([key, verses]) => {
-          const [bId, ch] = key.split('-').map(Number);
-          verses.forEach(v => {
-            if (v.t.includes(kw)) {
-              results.push({ bookId: bId, chapter: ch, verse: v.v, text: v.t });
-            }
-          });
-        });
-      } else {
-        const { db, schema } = activeVer;
-        const sql = `SELECT "${schema.bookCol}", "${schema.chapterCol}", "${schema.verseCol}", "${schema.textCol}" FROM "${schema.verseTable}" WHERE "${schema.textCol}" LIKE ? LIMIT 100`;
-        const stmt = db.prepare(sql);
-        stmt.bind([`%${kw}%`]);
-        while (stmt.step()) {
-          const r = stmt.get();
-          results.push({ bookId: r[0], chapter: r[1], verse: r[2], text: cleanVerseText(r[3]) });
-        }
-        stmt.free();
+      if (!activeVer) {
+        area.innerHTML = `<p class="text-center py-12 text-sm" style="color: var(--text-secondary);">請先載入聖經譯本</p>`;
+        return;
       }
+
+      const { db, schema } = activeVer;
+      const sql = `SELECT "${schema.bookCol}", "${schema.chapterCol}", "${schema.verseCol}", "${schema.textCol}" FROM "${schema.verseTable}" WHERE "${schema.textCol}" LIKE ? LIMIT 100`;
+      const stmt = db.prepare(sql);
+      stmt.bind([`%${kw}%`]);
+
+      const results = [];
+      while (stmt.step()) {
+        const r = stmt.get();
+        results.push({ bookId: r[0], chapter: r[1], verse: r[2], text: cleanVerseText(r[3]) });
+      }
+      stmt.free();
 
       if (!results.length) {
         area.innerHTML = `<p class="text-center py-12 text-sm" style="color: var(--text-secondary);">找不到包含「${kw}」的經文</p>`;
@@ -972,7 +913,7 @@
 
     /**
      * =========================================================================
-     * 9. 閱讀設定套用 (字級、字體、主題)
+     * 9. 閱讀設定套用
      * =========================================================================
      */
     function applySettings() {
@@ -999,10 +940,8 @@
      */
     document.addEventListener('DOMContentLoaded', () => {
       applySettings();
-      renderChapter();
       autoLoadConfiguredBibles();
 
-      // Index Modal
       document.getElementById('btn-open-index').addEventListener('click', () => {
         renderIndexModal();
         document.getElementById('modal-index').classList.remove('hidden');
@@ -1015,7 +954,6 @@
       document.getElementById('tab-bookmarks').addEventListener('click', () => { state.indexTab = 'BOOKMARKS'; renderIndexModal(); });
       document.getElementById('input-book-filter').addEventListener('input', renderIndexModal);
 
-      // Versions (.bbli) Modal
       document.getElementById('btn-open-versions').addEventListener('click', () => {
         renderVersionsModal();
         document.getElementById('modal-versions').classList.remove('hidden');
@@ -1024,7 +962,6 @@
         document.getElementById('modal-versions').classList.add('hidden');
       });
 
-      // Handle local .bbli file uploads
       document.getElementById('input-bbli-files').addEventListener('change', async (e) => {
         const files = Array.from(e.target.files || []);
         if (!files.length) return;
@@ -1032,16 +969,18 @@
         for (const file of files) {
           try {
             const buf = await file.arrayBuffer();
-            await loadBbliFromArrayBuffer(buf, file.name);
+            const ver = await loadBbliFromArrayBuffer(buf, file.name, null, true);
+            showToast(`已載入譯本：${ver.name}`);
           } catch (err) {
             alert(`讀取 ${file.name} 失敗：${err.message}`);
           }
         }
         document.getElementById('loading-spinner').classList.add('hidden');
+        renderVersionsModal();
+        renderChapter();
         e.target.value = '';
       });
 
-      // Prev / Next Chapter
       document.getElementById('btn-prev-chapter').addEventListener('click', () => {
         if (state.chapter > 1) {
           state.chapter--;
@@ -1064,7 +1003,6 @@
         renderChapter();
       });
 
-      // Verse Action Bar
       document.getElementById('btn-copy-verse').addEventListener('click', () => {
         if (!state.selectedVerse) return;
         const { book, chapter, item } = state.selectedVerse;
@@ -1092,7 +1030,6 @@
 
       document.getElementById('btn-close-verse-bar').addEventListener('click', hideVerseActionBar);
 
-      // Search Modal
       document.getElementById('btn-open-search').addEventListener('click', () => {
         document.getElementById('modal-search').classList.remove('hidden');
         document.getElementById('input-keyword-search').focus();
@@ -1105,7 +1042,6 @@
         if (e.key === 'Enter') performKeywordSearch();
       });
 
-      // Settings Modal
       document.getElementById('btn-open-settings').addEventListener('click', () => {
         document.getElementById('modal-settings').classList.remove('hidden');
       });
