@@ -173,7 +173,7 @@
     <div id="empty-notice" class="hidden py-12 px-4 text-center rounded-2xl border my-6" style="background-color: var(--bg-card); border-color: var(--border);">
       <p class="font-semibold mb-2">尚未載入聖經譯本或此章節無內容</p>
       <p class="text-sm mb-4 leading-relaxed" style="color: var(--text-secondary);">
-        請確認您已在程式碼頂部的 <code class="px-1.5 py-0.5 rounded bg-black/5">BIBLES_CONFIG</code> 填入 <code class="px-1.5 py-0.5 rounded bg-black/5">bible/</code> 資料夾內的檔名，或直接從手機選取本地 <code class="px-1.5 py-0.5 rounded bg-black/5">.bbli</code> 檔案。
+        請確認 GitHub 倉庫中的 <code class="px-1.5 py-0.5 rounded bg-black/5">bible/CUV.bbli</code> 路徑是否正確，或直接從手機選取本地 <code class="px-1.5 py-0.5 rounded bg-black/5">.bbli</code> 檔案。
       </p>
       <button onclick="document.getElementById('btn-open-versions').click()" class="px-4 py-2 rounded-full text-sm font-semibold text-white" style="background-color: var(--accent);">
         開啟譯本管理 / 匯入 .bbli
@@ -337,17 +337,13 @@
   <script>
     /**
      * =========================================================================
-     * 1. 【請在此處修改】您的 bible/ 資料夾內的 .bbli 檔案清單
-     * 請將您上傳至 GitHub `bible/` 資料夾的實際檔名（注意大小寫）填寫在下方：
+     * 1. 【已設定完成】自動載入 GitHub bible/ 資料夾內的 CUV.bbli
+     * 日後若在 bible/ 新增其他譯本，只需在此陣列多加一行即可：
      * =========================================================================
      */
     const BIBLES_CONFIG = [
       { file: 'bible/CUV.bbli', label: '和合本 (CUV)' },
-      { file: 'bible/RCUV.bbli', label: '和合本修訂版' },
-      { file: 'bible/CNV.bbli', label: '新譯本 (CNV)' },
-      { file: 'bible/NIV.bbli', label: 'NIV 英文版' },
-      // 如有更多譯本，請依照相同格式往下新增：
-      // { file: 'bible/您的檔名.bbli', label: '顯示名稱' },
+      // { file: 'bible/其他譯本.bbli', label: '顯示名稱' },
     ];
 
     /**
@@ -805,7 +801,7 @@
     function renderVersionsModal() {
       const listEl = document.getElementById('versions-list');
       if (!state.versions.length) {
-        listEl.innerHTML = `<div class="text-center py-8 text-sm" style="color: var(--text-secondary);">目前尚未載入任何譯本。<br>請確認 <code>BIBLES_CONFIG</code> 的檔名設定，或點擊下方按鈕選取本地檔案。</div>`;
+        listEl.innerHTML = `<div class="text-center py-8 text-sm" style="color: var(--text-secondary);">目前尚未載入任何譯本。<br>請確認 <code>bible/CUV.bbli</code> 檔案位置，或點擊下方按鈕選取本地檔案。</div>`;
         return;
       }
 
